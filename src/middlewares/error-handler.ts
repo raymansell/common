@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { CustomError } from '../../../common/src/errors/custom-error.js';
+import { CustomError } from '../errors/custom-error.js';
 
 export function errorHandler(
   err: Error,

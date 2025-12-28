@@ -1,5 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
-import { NotAuthorizedError } from '../../../common/src/errors/not-authorized-error.js';
+import { NotAuthorizedError } from '../errors/not-authorized-error.js';
 
 export const requireAuth = (
   req: Request,
