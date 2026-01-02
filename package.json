@@ -26,6 +26,8 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@nats-io/jetstream": "^3.3.0",
+    "@nats-io/transport-node": "^3.3.0",
     "cookie-session": "^2.1.1",
     "express": "^5.2.1",
     "express-validator": "^7.3.1",
