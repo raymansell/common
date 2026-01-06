@@ -41,15 +41,26 @@ export abstract class Listener<T extends Event> {
       consumerInfo.name
     );
 
-    const messages = await consumer.consume();
-    for await (const msg of messages) {
-      console.log(
-        `Message received: ${this.subject} / ${this.queueGroupName} / ${this.stream}`
-      );
-      const parsedData = msg.string();
-      console.log(msg.seq, msg.string());
-      this.onMessage(parsedData, msg);
-      msg.ack();
+    while (true) {
+      console.log('Waiting for messages...');
+      const messages = await consumer.consume();
+      try {
+        for await (const msg of messages) {
+          console.log(
+            `Message received: ${this.subject} / ${this.queueGroupName} / ${this.stream}`
+          );
+          const parsedData = msg.string();
+          console.log(msg.seq, msg.string());
+          this.onMessage(parsedData, msg);
+          msg.ack();
+        }
+      } catch (err) {
+        if (err instanceof Error) {
+          console.error(`consume failed: ${err.message}`);
+        } else {
+          console.error('An unknown error occurred:', err);
+        }
+      }
     }
   }
 }
