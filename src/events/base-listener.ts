@@ -15,7 +15,6 @@ interface Event {
 export abstract class Listener<T extends Event> {
   abstract subject: T['subject'];
   abstract queueGroupName: string;
-  abstract stream: string;
   abstract onMessage(data: T['data'], msg: JsMsg): void;
   private jsManager: JetStreamManager;
   private jsClient: JetStreamClient;
@@ -28,7 +27,9 @@ export abstract class Listener<T extends Event> {
   }
 
   async listen() {
-    const consumerInfo = await this.jsManager.consumers.add(this.stream, {
+    // find the stream that stores a specific subject
+    const stream = await this.jsManager.streams.find(this.subject);
+    const consumerInfo = await this.jsManager.consumers.add(stream, {
       durable_name: this.queueGroupName,
       ack_policy: AckPolicy.Explicit,
       deliver_policy: DeliverPolicy.All,
@@ -37,7 +38,7 @@ export abstract class Listener<T extends Event> {
     });
 
     const consumer = await this.jsClient.consumers.get(
-      this.stream,
+      stream,
       consumerInfo.name
     );
 
@@ -47,12 +48,11 @@ export abstract class Listener<T extends Event> {
       try {
         for await (const msg of messages) {
           console.log(
-            `Message received: ${this.subject} / ${this.queueGroupName} / ${this.stream}`
+            `Message received: ${this.subject} / ${this.queueGroupName} / ${stream}`
           );
           const parsedData = msg.string();
           console.log(msg.seq, msg.string());
-          this.onMessage(parsedData, msg);
-          msg.ack();
+          this.onMessage(parsedData, msg); // msg is ack'd in this handler
         }
       } catch (err) {
         if (err instanceof Error) {
