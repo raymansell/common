@@ -43,15 +43,15 @@ export abstract class Listener<T extends Event> {
     );
 
     while (true) {
-      console.log('Waiting for messages...');
+      console.log(`Waiting for ${this.subject} messages...`);
       const messages = await consumer.consume();
       try {
         for await (const msg of messages) {
           console.log(
             `Message received: ${this.subject} / ${this.queueGroupName} / ${stream}`
           );
-          const parsedData = msg.string();
           console.log(msg.seq, msg.string());
+          const parsedData = msg.json();
           this.onMessage(parsedData, msg); // msg is ack'd in this handler
         }
       } catch (err) {
