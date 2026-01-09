@@ -6,6 +6,7 @@ import {
   JsMsg,
 } from '@nats-io/jetstream';
 import { Subjects } from './subjects.js';
+import { nanos } from '@nats-io/transport-node';
 
 interface Event {
   subject: Subjects;
@@ -33,7 +34,7 @@ export abstract class Listener<T extends Event> {
       durable_name: this.queueGroupName,
       ack_policy: AckPolicy.Explicit,
       deliver_policy: DeliverPolicy.All,
-      ack_wait: this.ackWait,
+      ack_wait: nanos(this.ackWait),
       // deliver_group: this.queueGroupName // do i need this? i did not have this issue https://globant.udemy.com/course/microservices-with-node-js-and-react/learn/lecture/19124592#questions/12755303 @7:00
     });
 
