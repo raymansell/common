@@ -16,7 +16,7 @@ interface Event {
 export abstract class Listener<T extends Event> {
   abstract subject: T['subject'];
   // abstract queueGroupName: string;
-  abstract onMessage(data: T['data'], msg: JsMsg): void;
+  abstract onMessage(data: T['data'], msg: JsMsg): Promise<void>;
   private jsManager: JetStreamManager;
   private jsClient: JetStreamClient;
 
@@ -56,7 +56,7 @@ export abstract class Listener<T extends Event> {
           console.log(`Message received: ${this.subject} / ${stream}`);
           console.log(msg.seq, msg.string());
           const parsedData = msg.json();
-          this.onMessage(parsedData, msg); // msg is ack'd in this handler
+          await this.onMessage(parsedData, msg); // msg is ack'd in this handler
         }
       } catch (err) {
         if (err instanceof Error) {
