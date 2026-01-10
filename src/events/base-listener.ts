@@ -31,7 +31,7 @@ export abstract class Listener<T extends Event> {
     // find the stream that stores a specific subject
     const stream = await this.jsManager.streams.find(this.subject);
     const consumerInfo = await this.jsManager.consumers.add(stream, {
-      durable_name: this.queueGroupName,
+      durable_name: `durable-consumer:${this.subject}`,
       filter_subject: this.subject,
       ack_policy: AckPolicy.Explicit,
       deliver_policy: DeliverPolicy.All,
@@ -45,7 +45,9 @@ export abstract class Listener<T extends Event> {
     );
 
     while (true) {
-      console.log(`Waiting for ${this.subject} messages...`);
+      console.log(
+        `[${consumer.info.name}] Waiting for ${this.subject} messages...`
+      );
       const messages = await consumer.consume();
       try {
         for await (const msg of messages) {
