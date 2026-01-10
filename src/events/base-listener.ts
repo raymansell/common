@@ -50,12 +50,13 @@ export abstract class Listener<T extends Event> {
       console.log(
         `[${consumerInfo.name}] Waiting for ${this.subject} messages...`
       );
-      const messages = await consumer.consume({ max_messages: 1 });
+      const messages = await consumer.consume();
       try {
         for await (const msg of messages) {
           console.log(`Message received: ${this.subject} / ${stream}`);
           console.log(msg.seq, msg.string());
           const parsedData = msg.json();
+          // we're awaiting since the iterator for processing messages will not yield a new message until the body of the loop completes
           await this.onMessage(parsedData, msg); // msg is ack'd in this handler
         }
       } catch (err) {
