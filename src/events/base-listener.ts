@@ -15,7 +15,7 @@ interface Event {
 
 export abstract class Listener<T extends Event> {
   abstract subject: T['subject'];
-  abstract queueGroupName: string;
+  // abstract queueGroupName: string;
   abstract onMessage(data: T['data'], msg: JsMsg): void;
   private jsManager: JetStreamManager;
   private jsClient: JetStreamClient;
@@ -30,6 +30,8 @@ export abstract class Listener<T extends Event> {
   async listen() {
     // find the stream that stores a specific subject
     const stream = await this.jsManager.streams.find(this.subject);
+
+    // aparently restarting a pod doesn't cause consumers to be re-added?
     const consumerInfo = await this.jsManager.consumers.add(stream, {
       durable_name: `durable-consumer:${this.subject}`,
       filter_subject: this.subject,
@@ -46,14 +48,12 @@ export abstract class Listener<T extends Event> {
 
     while (true) {
       console.log(
-        `[${consumer.info.name}] Waiting for ${this.subject} messages...`
+        `[${consumerInfo.name}] Waiting for ${this.subject} messages...`
       );
-      const messages = await consumer.consume();
+      const messages = await consumer.consume({ max_messages: 1 });
       try {
         for await (const msg of messages) {
-          console.log(
-            `Message received: ${this.subject} / ${this.queueGroupName} / ${stream}`
-          );
+          console.log(`Message received: ${this.subject} / ${stream}`);
           console.log(msg.seq, msg.string());
           const parsedData = msg.json();
           this.onMessage(parsedData, msg); // msg is ack'd in this handler
