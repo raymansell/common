@@ -17,6 +17,6 @@ export abstract class Publisher<T extends Event> {
   async publish(data: T['data']) {
     await this.jsClient.publish(this.subject, JSON.stringify(data));
 
-    console.log(`Event published to  subject ${this.subject}`);
+    console.log(`Event published to subject ${this.subject}`);
   }
 }

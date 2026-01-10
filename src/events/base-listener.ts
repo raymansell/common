@@ -32,6 +32,7 @@ export abstract class Listener<T extends Event> {
     const stream = await this.jsManager.streams.find(this.subject);
     const consumerInfo = await this.jsManager.consumers.add(stream, {
       durable_name: this.queueGroupName,
+      filter_subject: this.subject,
       ack_policy: AckPolicy.Explicit,
       deliver_policy: DeliverPolicy.All,
       ack_wait: nanos(this.ackWait),
