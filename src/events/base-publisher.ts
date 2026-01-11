@@ -8,7 +8,7 @@ interface Event {
 
 export abstract class Publisher<T extends Event> {
   abstract subject: T['subject'];
-  private jsClient: JetStreamClient;
+  protected jsClient: JetStreamClient;
 
   constructor(jsClient: JetStreamClient) {
     this.jsClient = jsClient;

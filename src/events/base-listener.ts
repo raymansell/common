@@ -17,9 +17,8 @@ export abstract class Listener<T extends Event> {
   abstract subject: T['subject'];
   // abstract queueGroupName: string;
   abstract onMessage(data: T['data'], msg: JsMsg): Promise<void>;
-  private jsManager: JetStreamManager;
-  private jsClient: JetStreamClient;
-
+  protected jsManager: JetStreamManager;
+  protected jsClient: JetStreamClient;
   protected ackWait = 5 * 1000;
 
   constructor(jsManager: JetStreamManager, jsClient: JetStreamClient) {
@@ -56,7 +55,7 @@ export abstract class Listener<T extends Event> {
           console.log(`Message received: ${this.subject} / ${stream}`);
           console.log(msg.seq, msg.string());
           const parsedData = msg.json();
-          // we're awaiting since the iterator for processing messages will not yield a new message until the body of the loop completes
+          // we're awaiting since the iterator for processing messages will not yield a new message until the body of the loop completes (per @nats-io/jetstream docs: https://github.com/nats-io/nats.js/blob/main/jetstream/README.md)
           await this.onMessage(parsedData, msg); // msg is ack'd in this handler
         }
       } catch (err) {
