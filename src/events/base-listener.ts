@@ -15,7 +15,7 @@ interface Event {
 
 export abstract class Listener<T extends Event> {
   abstract subject: T['subject'];
-  // abstract queueGroupName: string;
+  abstract queueGroupName: string; // not really acting as a queue group as in NATS core
   abstract onMessage(data: T['data'], msg: JsMsg): Promise<void>;
   protected jsManager: JetStreamManager;
   protected jsClient: JetStreamClient;
@@ -32,7 +32,7 @@ export abstract class Listener<T extends Event> {
 
     // aparently restarting a pod doesn't cause consumers to be re-added?
     const consumerInfo = await this.jsManager.consumers.add(stream, {
-      durable_name: `durable-consumer:${this.subject}`,
+      durable_name: `durable-consumer:${this.queueGroupName}:${this.subject}`,
       filter_subject: this.subject,
       ack_policy: AckPolicy.Explicit,
       deliver_policy: DeliverPolicy.All,
